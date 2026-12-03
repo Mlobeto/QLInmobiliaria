@@ -46,6 +46,8 @@ const ReciboPreview = () => {
 
     const tenant = mockLease?.Tenant || {};
     const amount = Number(mockPayment.amount);
+    const [entero, dec] = (Number.isFinite(amount) ? Math.abs(amount) : 0).toFixed(2).split(".");
+    const amountFormatted = `${entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${dec}`;
     const { day, month, year } = formatDate(mockPayment.paymentDate);
     const receiptNumber = String(mockPayment.id).padStart(5, "0");
 
@@ -211,7 +213,7 @@ const ReciboPreview = () => {
     doc.setFontSize(12);
     doc.text("Son $:", 25, 220);
     doc.setFontSize(16);
-    doc.text(new Intl.NumberFormat("es-AR").format(amount), 50, 220);
+    doc.text(amountFormatted, 50, 220);
 
     doc.setFontSize(9);
     doc.line(120, 220, 180, 220);
@@ -249,7 +251,11 @@ const ReciboPreview = () => {
                 </div>
                 <div>
                   <span className="text-slate-400">Monto:</span> $
-                  {Number(mockPayment.amount).toLocaleString("es-AR")}
+                  {(() => {
+                    const n = Number(mockPayment.amount);
+                    const [entero, dec] = (Number.isFinite(n) ? Math.abs(n) : 0).toFixed(2).split(".");
+                    return `${entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${dec}`;
+                  })()}
                 </div>
                 <div>
                   <span className="text-slate-400">Tipo:</span>{" "}

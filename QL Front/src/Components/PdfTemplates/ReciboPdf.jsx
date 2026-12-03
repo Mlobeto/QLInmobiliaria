@@ -56,6 +56,14 @@ const ReciboPdf = ({ payment, lease, autoGenerate = false }) => {
     console.log('LeaseData:', leaseData);
     
     const amount = Number(payment.amount);
+    const formatAmount = (value) => {
+      if (!Number.isFinite(value)) return "0,00";
+      const negative = value < 0;
+      const [entero, dec] = Math.abs(value).toFixed(2).split(".");
+      const withDots = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return `${negative ? "-" : ""}${withDots},${dec}`;
+    };
+    const amountFormatted = formatAmount(amount);
     const { day, month, year } = formatDate(payment.paymentDate);
     const receiptNumber = String(payment.id || 0).padStart(8, "0");
 
@@ -228,7 +236,7 @@ const ReciboPdf = ({ payment, lease, autoGenerate = false }) => {
     doc.setFontSize(12);
     doc.text("Son $:", 25, 220);
     doc.setFontSize(16);
-    doc.text(new Intl.NumberFormat("es-AR").format(amount), 50, 220);
+    doc.text(amountFormatted, 50, 220);
 
     doc.setFontSize(9);
     doc.line(120, 220, 180, 220);
